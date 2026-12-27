@@ -151,32 +151,27 @@ function showPage(pageId) {
     window.scrollTo(0, 0);
 }
 
-function navigateTo(id) {
-    if (id === "quiz") startQuiz();
-    showPage(id);
-}
 
 
 // ----------------------
 //   AUTH (LOGIN / SIGNUP)
 // ----------------------
 function loginUser(email, password) {
-    if (!email || !password) {
-        alert("Enter email & password");
-        return;
-    }
-    
-    state.currentUser = {
-        name: email.split("@")[0],
-        email
-    };
-    
-    elements.userAvatar.textContent = state.currentUser.name.charAt(0).toUpperCase();
-    elements.username.textContent = state.currentUser.name;
-    document.getElementById('authButtons').style.display = 'none';
-    elements.userProfile.style.display = 'flex';
-    
-    showPage('home');
+    if (!email || !password) { alert("Enter email & password"); return; }
+    fetch("/api/auth/login", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+    }).then(async res => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Login failed");
+        localStorage.setItem("userEmail", email);
+        state.currentUser = { name: data.user.name, email };
+        elements.userAvatar.textContent = data.user.name.charAt(0).toUpperCase();
+        elements.username.textContent = data.user.name;
+        document.getElementById('authButtons').style.display = 'none';
+        elements.userProfile.style.display = 'flex';
+        showPage('home');
+    }).catch(err => alert(err.message));
 }
 
 
@@ -186,13 +181,14 @@ function signupUser(name, email, password) {
         return;
     }
 
-    fetch("http://127.0.0.1:5000/api/auth/signup", {
+    fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password })
     })
-    .then(res => res.json())
-    .then(data => {
+    .then(async res => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Signup failed");
         console.log("Signup:", data);
 
         // SAVE EMAIL FOR QUIZ & BOOKMARK
@@ -207,10 +203,7 @@ function signupUser(name, email, password) {
 
         showPage("home");
     })
-    .catch(err => {
-        console.error(err);
-        alert("Signup failed");
-    });
+    .catch(err => { console.error(err); alert(err.message); });
 }
 
 
@@ -786,15 +779,14 @@ function renderDashboard() {
     });
 }
 function navigateTo(id) {
+    if (id === "quiz") startQuiz();
     showPage(id);
-    if (id === "dashboard") {
-        renderDashboard();
-    }
+    if (id === "dashboard") renderDashboard();
 }
 function saveQuizAnswers(quizAnswers) {
   const email = localStorage.getItem("userEmail");
 
-  fetch("http://127.0.0.1:5000/api/quiz/save", {
+  fetch("/api/quiz/save", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -820,7 +812,7 @@ function onQuizComplete() {
 function saveBookmark(course) {
   const email = localStorage.getItem("userEmail");
 
-  fetch("http://127.0.0.1:5000/api/bookmark/save", {
+  fetch("/api/bookmark/save", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
