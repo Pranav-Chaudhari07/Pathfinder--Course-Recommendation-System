@@ -1,3 +1,11 @@
+# Pathfinder — Course Recommendation System
+
+**Live demo:** https://pathfinder-course-recommendation.onrender.com (free tier, first load may take ~50s)
+
+Personalized course recommendations and learning paths based on interests, skills and career goals. Node.js · Express · MongoDB · vanilla JS.
+
+---
+
 # Project Logbook  Sem Project
 ### **Project Title:** Pathfinder The Course Recommendation System 
 
